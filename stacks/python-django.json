@@ -1,0 +1,224 @@
+{
+  "name": "python-django",
+  "detect": [
+    {
+      "file": "manage.py"
+    },
+    {
+      "file": "pyproject.toml",
+      "contains": "django",
+      "ignoreCase": true
+    },
+    {
+      "file": "requirements.txt",
+      "contains": "django",
+      "ignoreCase": true
+    },
+    {
+      "file": "requirements/base.txt",
+      "contains": "django",
+      "ignoreCase": true
+    },
+    {
+      "file": "setup.cfg",
+      "contains": "django",
+      "ignoreCase": true
+    },
+    {
+      "file": "Pipfile",
+      "contains": "django",
+      "ignoreCase": true
+    }
+  ],
+  "srcDirs": [
+    "src"
+  ],
+  "testDirs": [
+    "tests",
+    "test"
+  ],
+  "lintEngine": "ruff",
+  "gates": {
+    "typecheck": {
+      "python": [
+        {
+          "cmd": "{run}mypy .",
+          "if": [
+            "dep:mypy",
+            "file:mypy.ini",
+            "file:.mypy.ini",
+            "text:[tool.mypy",
+            "text:[mypy"
+          ]
+        },
+        {
+          "cmd": "{run}pyright",
+          "if": [
+            "dep:pyright",
+            "file:pyrightconfig.json",
+            "text:[tool.pyright"
+          ]
+        }
+      ]
+    },
+    "test": {
+      "python": [
+        {
+          "cmd": "{run}pytest",
+          "if": [
+            "dep:pytest-django",
+            "file:pytest.ini",
+            "text:[tool.pytest"
+          ]
+        },
+        {
+          "cmd": "{run}python manage.py test",
+          "if": [
+            "file:manage.py"
+          ]
+        }
+      ]
+    },
+    "lint": {
+      "python": [
+        {
+          "cmd": "{run}ruff check .",
+          "if": [
+            "dep:ruff",
+            "file:ruff.toml",
+            "file:.ruff.toml",
+            "text:[tool.ruff"
+          ]
+        },
+        {
+          "cmd": "{run}flake8",
+          "if": [
+            "dep:flake8",
+            "file:.flake8",
+            "text:[flake8]"
+          ]
+        },
+        {
+          "cmd": "{run}pylint --recursive=y .",
+          "if": [
+            "dep:pylint",
+            "file:.pylintrc"
+          ]
+        }
+      ]
+    },
+    "format": {
+      "python": [
+        {
+          "cmd": "{run}ruff format --check .",
+          "if": [
+            "dep:ruff",
+            "file:ruff.toml",
+            "file:.ruff.toml",
+            "text:[tool.ruff"
+          ]
+        },
+        {
+          "cmd": "{run}black --check .",
+          "if": [
+            "dep:black",
+            "text:[tool.black"
+          ]
+        }
+      ]
+    },
+    "coverage": {
+      "python": [
+        {
+          "cmd": "{run}pytest --cov",
+          "if": [
+            "dep:pytest-cov"
+          ]
+        },
+        {
+          "cmd": "{run}coverage run -m pytest && {run}coverage report",
+          "if": [
+            "dep:coverage",
+            "file:.coveragerc",
+            "text:[tool.coverage"
+          ]
+        }
+      ]
+    },
+    "migrations": {
+      "python": [
+        {
+          "cmd": "{run}python manage.py makemigrations --check --dry-run",
+          "if": [
+            "file:manage.py"
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": {
+    "pre-commit": [
+      "format",
+      "lint"
+    ],
+    "pre-push": [
+      "typecheck",
+      "test",
+      "migrations"
+    ],
+    "ci": [
+      "typecheck",
+      "lint",
+      "format",
+      "test",
+      "coverage",
+      "migrations"
+    ]
+  },
+  "coverage": {
+    "lines": 95
+  },
+  "ci": {
+    "node-version": "22",
+    "python-version": "3.12"
+  },
+  "coverageEnforcedIf": [
+    [
+      "pyproject.toml",
+      "fail_under"
+    ],
+    [
+      ".coveragerc",
+      "fail_under"
+    ],
+    [
+      "setup.cfg",
+      "fail_under"
+    ],
+    [
+      "tox.ini",
+      "fail_under"
+    ],
+    [
+      "pytest.ini",
+      "cov-fail-under"
+    ],
+    [
+      "pyproject.toml",
+      "cov-fail-under"
+    ],
+    [
+      "setup.cfg",
+      "cov-fail-under"
+    ]
+  ],
+  "configPaths": [
+    "**/settings.py",
+    "**/settings/**",
+    "**/config.py",
+    "**/config/**",
+    "manage.py",
+    "**/wsgi.py",
+    "**/asgi.py"
+  ]
+}
